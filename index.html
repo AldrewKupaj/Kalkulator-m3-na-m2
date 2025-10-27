@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Cen M3/M2</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            display: flex;
+            flex-wrap: wrap; /* Pozwala kalkulatorom układać się jeden pod drugim na małych ekranach */
+            gap: 30px; /* Odstęp między kalkulatorami */
+            justify-content: center;
+        }
+        .kalkulator {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+            padding: 25px 30px;
+            width: 350px;
+            box-sizing: border-box; /* Ważne dla zachowania szerokości */
+        }
+        .kalkulator h2 {
+            color: #005a9c; /* Ciemnoniebieski */
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+        .input-grupa {
+            margin-bottom: 15px;
+        }
+        .input-grupa label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.9em;
+        }
+        .input-grupa input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box; /* Aby padding nie rozszerzał inputu */
+            font-size: 1em;
+        }
+        .przycisk {
+            width: 100%;
+            background-color: #007bff; /* Główny niebieski */
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        .przycisk:hover {
+            background-color: #0056b3; /* Ciemniejszy niebieski */
+        }
+        .wyniki {
+            margin-top: 20px;
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+        .wyniki p {
+            margin: 10px 0;
+            font-size: 1.1em;
+            display: flex;
+            justify-content: space-between; /* Ustawia etykietę i wynik w jednej linii */
+        }
+        .wyniki strong {
+            color: #333;
+        }
+        .wynik-wartosc {
+            font-weight: 700;
+            color: #28a745; /* Zielony */
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <div class="kalkulator">
+            <h2>Kalkulator 1: Z Ceny M<sup>3</sup> (Kubika)</h2>
+            
+            <div class="input-grupa">
+                <label for="cena-m3">Cena za M<sup>3</sup> (w zł)</label>
+                <input type="number" id="cena-m3" placeholder="np. 1900">
+            </div>
+            
+            <div class="input-grupa">
+                <label for="grubosc-cm-1">Grubość (w cm)</label>
+                <input type="number" id="grubosc-cm-1" placeholder="np. 1.9">
+            </div>
+
+            <div class="input-grupa">
+                <label for="szerokosc-cm-1">Szerokość (w cm) - (Bonus)</label>
+                <input type="number" id="szerokosc-cm-1" placeholder="np. 14.6">
+            </div>
+            
+            <button class="przycisk" onclick="przeliczZ_M3()">Przelicz</button>
+            
+            <div class="wyniki" id="wyniki-1">
+                <p>
+                    <strong>Cena za M<sup>2</sup>:</strong> 
+                    <span id="wynik-m2" class="wynik-wartosc">- zł</span>
+                </p>
+                <p>
+                    <strong>Cena za mb:</strong> 
+                    <span id="wynik-mb-1" class="wynik-wartosc">- zł</span>
+                </p>
+            </div>
+        </div>
+
+        <div class="kalkulator">
+            <h2>Kalkulator 2: Z Ceny M<sup>2</sup> (Metra Kw.)</h2>
+            
+            <div class="input-grupa">
+                <label for="cena-m2">Cena za M<sup>2</sup> (w zł)</label>
+                <input type="number" id="cena-m2" placeholder="np. 36.10">
+            </div>
+            
+            <div class="input-grupa">
+                <label for="grubosc-cm-2">Grubość (w cm)</label>
+                <input type="number" id="grubosc-cm-2" placeholder="np. 1.9">
+            </div>
+
+            <div class="input-grupa">
+                <label for="szerokosc-cm-2">Szerokość (w cm) - (Bonus)</label>
+                <input type="number" id="szerokosc-cm-2" placeholder="np. 14.6">
+            </div>
+            
+            <button class="przycisk" onclick="przeliczZ_M2()">Przelicz</button>
+            
+            <div class="wyniki" id="wyniki-2">
+                <p>
+                    <strong>Cena za M<sup>3</sup>:</strong> 
+                    <span id="wynik-m3" class="wynik-wartosc">- zł</span>
+                </p>
+                <p>
+                    <strong>Cena za mb:</strong> 
+                    <span id="wynik-mb-2" class="wynik-wartosc">- zł</span>
+                </p>
+            </div>
+        </div>
+
+    </div> <script>
+        // Funkcja dla Kalkulatora 1 (Z M3)
+        function przeliczZ_M3() {
+            // 1. Pobierz wartości z pól input
+            const cenaM3 = parseFloat(document.getElementById('cena-m3').value);
+            const gruboscCm = parseFloat(document.getElementById('grubosc-cm-1').value);
+            const szerokoscCm = parseFloat(document.getElementById('szerokosc-cm-1').value);
+
+            // 2. Pobierz elementy, w których wyświetlimy wyniki
+            const wynikM2 = document.getElementById('wynik-m2');
+            const wynikMb1 = document.getElementById('wynik-mb-1');
+
+            // 3. Walidacja (sprawdzenie, czy podano kluczowe dane)
+            if (isNaN(cenaM3) || isNaN(gruboscCm) || gruboscCm <= 0) {
+                alert("Proszę podać poprawną cenę za M3 oraz grubość (większą od 0).");
+                return;
+            }
+
+            // 4. Obliczenia
+            const gruboscM = gruboscCm / 100.0;
+            const cenaM2 = cenaM3 * gruboscM;
+
+            // 5. Wyświetl wynik dla M2
+            // .toFixed(2) zaokrągla do 2 miejsc po przecinku (jak grosze)
+            wynikM2.textContent = cenaM2.toFixed(2) + ' zł';
+
+            // 6. Obliczenia i wyświetlenie dla metra bieżącego (mb) - tylko jeśli podano szerokość
+            if (!isNaN(szerokoscCm) && szerokoscCm > 0) {
+                const szerokoscM = szerokoscCm / 100.0;
+                const cenaMb = cenaM2 * szerokoscM;
+                wynikMb1.textContent = cenaMb.toFixed(2) + ' zł';
+            } else {
+                wynikMb1.textContent = '- zł'; // Resetuj, jeśli nie ma szerokości
+            }
+        }
+
+        // Funkcja dla Kalkulatora 2 (Z M2)
+        function przeliczZ_M2() {
+            // 1. Pobierz wartości
+            const cenaM2 = parseFloat(document.getElementById('cena-m2').value);
+            const gruboscCm = parseFloat(document.getElementById('grubosc-cm-2').value);
+            const szerokoscCm = parseFloat(document.getElementById('szerokosc-cm-2').value);
+
+            // 2. Pobierz elementy wynikowe
+            const wynikM3 = document.getElementById('wynik-m3');
+            const wynikMb2 = document.getElementById('wynik-mb-2');
+
+            // 3. Walidacja
+            if (isNaN(cenaM2) || isNaN(gruboscCm) || gruboscCm <= 0) {
+                alert("Proszę podać poprawną cenę za M2 oraz grubość (większą od 0).");
+                return;
+            }
+
+            // 4. Obliczenia dla M3
+            const gruboscM = gruboscCm / 100.0;
+            const cenaM3 = cenaM2 / gruboscM;
+
+            // 5. Wyświetl wynik M3
+            wynikM3.textContent = cenaM3.toFixed(2) + ' zł';
+
+            // 6. Obliczenia i wyświetlenie dla metra bieżącego (mb) - tylko jeśli podano szerokość
+            if (!isNaN(szerokoscCm) && szerokoscCm > 0) {
+                const szerokoscM = szerokoscCm / 100.0;
